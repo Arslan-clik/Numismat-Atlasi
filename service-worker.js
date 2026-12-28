@@ -1,4 +1,4 @@
-const CACHE_NAME = 'numismat-atlasi-v16';
+const CACHE_NAME = 'numismat-atlasi-v15';
 const ASSETS = [
   './',
   './index.html',
