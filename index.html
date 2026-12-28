@@ -281,6 +281,141 @@
       mask-image: radial-gradient(circle at 50% 45%, #000 35%, transparent 90%);
     }
 
+  
+    .atlas-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 75% 55% at 15% 12%, rgba(242, 204, 88, 0.22), transparent 60%),
+        radial-gradient(ellipse 65% 60% at 88% 82%, rgba(194, 118, 36, 0.22), transparent 62%),
+        radial-gradient(circle at 52% 48%, rgba(44, 92, 118, 0.16), transparent 65%),
+        conic-gradient(from 210deg at 50% 50%, #14100d, #1e1611, #11161d, #1b140f, #14100d);
+    }
+    .atlas-bg::before {
+      content: "";
+      position: absolute;
+      inset: -12%;
+      opacity: 0.22;
+      background-image:
+        repeating-radial-gradient(circle at 50% 50%, rgba(242,204,88,0.16) 0 1px, transparent 1px 42px),
+        linear-gradient(90deg, rgba(242,204,88,0.05) 1px, transparent 1px),
+        linear-gradient(rgba(242,204,88,0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 72px 72px, 72px 72px;
+      animation: slowSpin 90s linear infinite;
+    }
+    .atlas-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 42%, rgba(6, 7, 10, 0.72) 100%);
+    }
+    @keyframes slowSpin {
+      from { transform: rotate(0deg) scale(1.04); }
+      to { transform: rotate(360deg) scale(1.04); }
+    }
+    .app-shell {
+      display: grid;
+      grid-template-columns: 68px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .icon-rail {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 8px;
+      border-radius: 20px;
+      background: rgba(18, 21, 28, 0.86);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    }
+    .rail-btn {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(31, 36, 46, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      transition: transform 0.16s ease, border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+    }
+    .rail-btn:hover {
+      transform: translateX(2px);
+      color: #f6dc82;
+      border-color: rgba(212, 175, 55, 0.55);
+    }
+    .rail-btn.active {
+      color: #15120b;
+      background: linear-gradient(135deg, #f5d878, #c49220);
+      border-color: #f7df85;
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.42);
+    }
+    .stage-col { min-width: 0; }
+    .search-dock {
+      align-items: center;
+      padding: 10px;
+      border-radius: 16px;
+      background: rgba(18, 21, 28, 0.82);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      backdrop-filter: blur(10px);
+    }
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      align-items: center;
+    }
+    .search-ico {
+      position: absolute;
+      left: 12px;
+      color: var(--gold);
+      pointer-events: none;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 10px 38px 10px 38px;
+      border-radius: 12px;
+      background: rgba(12, 15, 20, 0.9);
+      border-color: rgba(212, 175, 55, 0.28);
+    }
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .search-clear:hover { color: var(--text); }
+    @media (max-width: 720px) {
+      .app-shell { grid-template-columns: 1fr; gap: 12px; }
+      .icon-rail {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        top: auto;
+        z-index: 40;
+        flex-direction: row;
+        justify-content: space-around;
+        padding: 8px;
+        border-radius: 18px;
+      }
+      .rail-btn { width: 44px; height: 44px; }
+    }
+
   </style>
 </head>
 <body>
@@ -321,24 +456,34 @@
   <main>
     <section class="stats" id="statsGrid"></section>
 
-    <section class="hub-bar" id="hubMenu" aria-label="Ana Menü">
-      <button type="button" class="hub-card active" data-tab="inventory"><div class="hub-top"><span class="hub-title">Envanter</span><span class="hub-tag">Kayıt</span></div><span class="hub-sub">Tüm sikke ve banknotlar</span></button>
-      <button type="button" class="hub-card" data-tab="countries"><div class="hub-top"><span class="hub-title">Ülke Takibi</span><span class="hub-tag">Atlas</span></div><span class="hub-sub">Eksik & tam ülkeler</span></button>
-      <button type="button" class="hub-card" data-tab="us-series"><div class="hub-top"><span class="hub-title">ABD Özel Seriler</span><span class="hub-tag">Seri</span></div><span class="hub-sub">Quarter & özel basımlar</span></button>
-      <button type="button" class="hub-card" data-tab="scanner"><div class="hub-top"><span class="hub-title">Lot Tarayıcı (AI)</span><span class="hub-tag">Mezat</span></div><span class="hub-sub">Hızlı lot analizi</span></button>
-      <button type="button" class="hub-card" data-tab="milestones"><div class="hub-top"><span class="hub-title">Kilometre Taşları</span><span class="hub-tag">Hedef</span></div><span class="hub-sub">Koleksiyon dönüm noktaları</span></button>
-    </section>
-    <nav class="tabs" id="tabsBar">
-      <button class="tab-btn active" data-tab="inventory">Envanter</button>
-      <button class="tab-btn" data-tab="countries">Ülke Takibi</button>
-      <button class="tab-btn" data-tab="us-series">ABD Özel Seriler</button>
-      <button class="tab-btn" data-tab="scanner">Lot Tarayıcı (AI)</button>
-      <button class="tab-btn" data-tab="milestones">Kilometre Taşları</button>
-    </nav>
+    <div class="app-shell">
+      <aside class="icon-rail" id="hubMenu" aria-label="Bölüm Menüsü">
+        <button type="button" class="rail-btn active" data-tab="inventory" title="Envanter" aria-label="Envanter">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><path d="M9 15V9l6 6V9"/></svg>
+        </button>
+        <button type="button" class="rail-btn" data-tab="countries" title="Ülke Takibi" aria-label="Ülke Takibi">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        </button>
+        <button type="button" class="rail-btn" data-tab="us-series" title="ABD Özel Seriler" aria-label="ABD Özel Seriler">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9z"/></svg>
+        </button>
+        <button type="button" class="rail-btn" data-tab="scanner" title="Lot Tarayıcı (AI)" aria-label="Lot Tarayıcı (AI)">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button type="button" class="rail-btn" data-tab="milestones" title="Kilometre Taşları" aria-label="Kilometre Taşları">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19V5h11l-1.5 4L15 13H4"/><path d="M12 19h8"/></svg>
+        </button>
+      </aside>
+      <div class="stage-col">
+
 
     <section id="tab-inventory">
-      <div class="toolbar">
-        <input id="searchInput" type="search" placeholder="Ülke, yıl, nominal, kompozisyon veya not ara..." />
+      <div class="toolbar search-dock">
+        <div class="search-wrap">
+          <svg class="search-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="searchInput" type="search" placeholder="Ülke, yıl, nominal, kompozisyon veya not ara..." />
+          <button type="button" id="clearSearchBtn" class="search-clear" title="Aramayı temizle" aria-label="Aramayı temizle">✕</button>
+        </div>
         <select id="typeFilter">
           <option value="all">Tüm Türler</option>
           <option value="madeni">Madeni (561+)</option>
@@ -415,6 +560,8 @@
     <section id="tab-milestones" class="hidden">
       <div class="timeline" id="milestonesGrid"></div>
     </section>
+      </div>
+    </div>
   </main>
 
   <div class="modal-backdrop hidden" id="addModal">
@@ -943,21 +1090,23 @@
       drawFrame(lastT, !motionEnabled);
 
       // Sync hub cards with existing tab buttons
-      const hubCards = Array.from(document.querySelectorAll('#hubMenu .hub-card'));
-      const tabBtns = Array.from(document.querySelectorAll('#tabsBar .tab-btn'));
-      function syncHubActive(tabName) {
-        hubCards.forEach((card) => card.classList.toggle('active', card.dataset.tab === tabName));
+      const railBtns = Array.from(document.querySelectorAll('#hubMenu .rail-btn'));
+      function switchTab(tabName) {
+        railBtns.forEach((btn) => btn.classList.toggle('active', btn.dataset.tab === tabName));
+        document.querySelectorAll("main > section[id^='tab-']").forEach((sec) => sec.classList.add('hidden'));
+        const targetSec = document.getElementById('tab-' + tabName);
+        if (targetSec) targetSec.classList.remove('hidden');
       }
-      hubCards.forEach((card) => {
-        card.addEventListener('click', () => {
-          const target = card.dataset.tab;
-          const matchBtn = tabBtns.find((b) => b.dataset.tab === target);
-          if (matchBtn) matchBtn.click();
-          syncHubActive(target);
-        });
+      railBtns.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
-      tabBtns.forEach((btn) => {
-        btn.addEventListener('click', () => syncHubActive(btn.dataset.tab));
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const searchEl = document.getElementById('searchInput');
+      clearBtn?.addEventListener('click', () => {
+        if (!searchEl) return;
+        searchEl.value = '';
+        searchEl.dispatchEvent(new Event('input'));
+        searchEl.focus();
       });
     })();
 
