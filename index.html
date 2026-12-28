@@ -78,7 +78,8 @@
       margin-bottom: 16px;
     }
     .card {
-      background: var(--panel);
+      background: rgba(23, 26, 33, 0.82);
+      backdrop-filter: blur(6px);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
@@ -100,7 +101,7 @@
     }
     th { color: var(--muted); font-weight: 700; position: sticky; top: 0; background: var(--panel); }
     .table-wrap {
-      max-height: 540px; overflow: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--panel);
+      max-height: 540px; overflow: auto; border: 1px solid var(--border); border-radius: 12px; background: rgba(23, 26, 33, 0.84); backdrop-filter: blur(6px);
     }
     .pill {
       display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem;
@@ -156,13 +157,13 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 0;
+      z-index: 1;
       pointer-events: none;
-      opacity: 0.42;
+      opacity: 0.78;
     }
     header, main, .modal, .toast {
       position: relative;
-      z-index: 2;
+      z-index: 5;
     }
     header {
       position: sticky;
@@ -713,8 +714,8 @@
       let w = 0, h = 0, dpr = 1;
       function resize() {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = canvas.clientWidth || window.innerWidth;
-        h = canvas.clientHeight || window.innerHeight;
+        w = window.innerWidth || canvas.clientWidth || 1280;
+        h = window.innerHeight || canvas.clientHeight || 800;
         canvas.width = Math.floor(w * dpr);
         canvas.height = Math.floor(h * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
