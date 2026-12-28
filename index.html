@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Nümizmat" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
   <style>
     :root {
       --bg: #0f1115;
@@ -286,7 +287,20 @@
 <canvas id="coinBackdrop" aria-hidden="true"></canvas>
   <header>
     <div class="brand">
-      <div class="brand-badge">N</div>
+      <div class="brand-badge" aria-hidden="true">
+        <svg viewBox="0 0 36 36" width="34" height="34">
+          <circle cx="18" cy="18" r="16.5" fill="url(#gCoin)" stroke="#f6dc82" stroke-width="1.4"/>
+          <circle cx="18" cy="18" r="13" fill="none" stroke="rgba(28,22,12,0.45)" stroke-width="1"/>
+          <path d="M12 24V12h2.4l7.2 8.4V12H24v12h-2.4l-7.2-8.4V24z" fill="#1c160c"/>
+          <defs>
+            <linearGradient id="gCoin" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f7df85"/>
+              <stop offset="55%" stop-color="#c99b24"/>
+              <stop offset="100%" stop-color="#7c5a10"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
       <div>
         <h1>Nümizmat Atlası</h1>
         <small id="syncStatus">Yerel PWA Veritabanı Hazır</small>
@@ -296,6 +310,7 @@
       <button id="installBtn" class="primary hidden">Uygulamayı Kur</button>
       <button id="addCoinBtn">+ Yeni Kayıt</button>
       <button id="exportJsonBtn">JSON Yedekle</button>
+      <button id="exportCsvBtn">CSV Aktar</button>
       <button id="resetDataBtn">Excel Aslına Dön</button>
     </div>
   </header>
