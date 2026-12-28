@@ -149,9 +149,113 @@
       background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px; width: 100%; max-width: 460px;
       display: grid; gap: 10px;
     }
+  
+    /* Atmospheric rotating coin canvas & hub styling */
+    #coinBackdrop {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.42;
+    }
+    header, main, .modal, .toast {
+      position: relative;
+      z-index: 2;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .hub-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .hub-card {
+      position: relative;
+      overflow: hidden;
+      text-align: left;
+      background: linear-gradient(145deg, rgba(28, 33, 43, 0.88), rgba(16, 19, 25, 0.92));
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      backdrop-filter: blur(8px);
+    }
+    .hub-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 15%, rgba(240, 211, 106, 0.16), transparent 58%);
+      pointer-events: none;
+    }
+    .hub-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(240, 211, 106, 0.65);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+    .hub-card.active {
+      border-color: var(--gold);
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.22), rgba(23, 26, 33, 0.95));
+      box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.4), 0 12px 26px rgba(0, 0, 0, 0.42);
+    }
+    .hub-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hub-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .hub-card.active .hub-title { color: #f6dc82; }
+    .hub-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.13);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+    .hub-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+    .motion-toggle {
+      margin-left: auto;
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(23, 26, 33, 0.85);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .motion-toggle.on {
+      color: var(--gold);
+      border-color: rgba(212, 175, 55, 0.45);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #coinBackdrop { display: none; }
+      .hub-card { transition: none; }
+    }
+
   </style>
 </head>
 <body>
+<canvas id="coinBackdrop" aria-hidden="true"></canvas>
   <header>
     <div class="brand">
       <div class="brand-badge">N</div>
@@ -171,6 +275,13 @@
   <main>
     <section class="stats" id="statsGrid"></section>
 
+    <section class="hub-bar" id="hubMenu" aria-label="Ana Menü">
+      <button type="button" class="hub-card active" data-tab="inventory"><div class="hub-top"><span class="hub-title">Envanter</span><span class="hub-tag">Kayıt</span></div><span class="hub-sub">Tüm sikke ve banknotlar</span></button>
+      <button type="button" class="hub-card" data-tab="countries"><div class="hub-top"><span class="hub-title">Ülke Takibi</span><span class="hub-tag">Atlas</span></div><span class="hub-sub">Eksik & tam ülkeler</span></button>
+      <button type="button" class="hub-card" data-tab="us-series"><div class="hub-top"><span class="hub-title">ABD Özel Seriler</span><span class="hub-tag">Seri</span></div><span class="hub-sub">Quarter & özel basımlar</span></button>
+      <button type="button" class="hub-card" data-tab="scanner"><div class="hub-top"><span class="hub-title">Lot Tarayıcı (AI)</span><span class="hub-tag">Mezat</span></div><span class="hub-sub">Hızlı lot analizi</span></button>
+      <button type="button" class="hub-card" data-tab="milestones"><div class="hub-top"><span class="hub-title">Kilometre Taşları</span><span class="hub-tag">Hedef</span></div><span class="hub-sub">Koleksiyon dönüm noktaları</span></button>
+    </section>
     <nav class="tabs" id="tabsBar">
       <button class="tab-btn active" data-tab="inventory">Envanter</button>
       <button class="tab-btn" data-tab="countries">Ülke Takibi</button>
@@ -566,6 +677,144 @@
     }
 
     renderAll();
+  
+    // Rotating 3D-illusion coin backdrop + hub menu sync
+    (function initCoinBackdrop() {
+      const canvas = document.getElementById('coinBackdrop');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let motionEnabled = !prefersReduced;
+
+      const headerActions = document.querySelector('header .actions');
+      if (headerActions) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'toggleMotionBtn';
+        btn.className = 'motion-toggle' + (motionEnabled ? ' on' : '');
+        btn.textContent = motionEnabled ? 'Sikke Animasyonu: Açık' : 'Sikke Animasyonu: Kapalı';
+        btn.addEventListener('click', () => {
+          motionEnabled = !motionEnabled;
+          btn.classList.toggle('on', motionEnabled);
+          btn.textContent = motionEnabled ? 'Sikke Animasyonu: Açık' : 'Sikke Animasyonu: Kapalı';
+          if (!motionEnabled) drawFrame(performance.now(), true);
+        });
+        headerActions.appendChild(btn);
+      }
+
+      const coins = [
+        { rx: 0.14, ry: 0.28, r: 64, speed: 0.0014, phase: 0.2, tilt: 0.24, label: 'N' },
+        { rx: 0.86, ry: 0.24, r: 52, speed: -0.0011, phase: 1.7, tilt: -0.28, label: '★' },
+        { rx: 0.78, ry: 0.76, r: 86, speed: 0.00085, phase: 3.1, tilt: 0.18, label: 'AU' },
+        { rx: 0.20, ry: 0.80, r: 46, speed: -0.0015, phase: 4.5, tilt: -0.20, label: 'I' },
+        { rx: 0.52, ry: 0.16, r: 34, speed: 0.0018, phase: 2.3, tilt: 0.32, label: '◈' }
+      ];
+
+      let w = 0, h = 0, dpr = 1;
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = canvas.clientWidth || window.innerWidth;
+        h = canvas.clientHeight || window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      function drawCoin(cx, cy, r, angle, tilt, label, t) {
+        const scaleX = Math.max(0.10, Math.abs(Math.cos(angle)));
+        const showingReverse = Math.cos(angle) < 0;
+        const bobY = Math.sin(t * 0.001 + angle * 0.3) * 6;
+
+        ctx.save();
+        ctx.translate(cx, cy + bobY);
+        ctx.rotate(tilt);
+
+        // Edge thickness illusion when turning sideways
+        const edgeDepth = (1 - scaleX) * r * 0.22;
+        if (edgeDepth > 1.2) {
+          ctx.beginPath();
+          ctx.ellipse(edgeDepth * 0.65, 0, r * scaleX, r, 0, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(130, 98, 24, 0.42)';
+          ctx.fill();
+        }
+
+        // Coin face
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * scaleX, r, 0, 0, Math.PI * 2);
+        const grad = ctx.createLinearGradient(-r * scaleX, -r, r * scaleX, r);
+        if (!showingReverse) {
+          grad.addColorStop(0, 'rgba(244, 214, 110, 0.45)');
+          grad.addColorStop(0.5, 'rgba(196, 154, 48, 0.24)');
+          grad.addColorStop(1, 'rgba(96, 72, 20, 0.38)');
+        } else {
+          grad.addColorStop(0, 'rgba(120, 134, 162, 0.28)');
+          grad.addColorStop(0.5, 'rgba(212, 175, 55, 0.22)');
+          grad.addColorStop(1, 'rgba(30, 35, 45, 0.42)');
+        }
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineWidth = Math.max(1.2, r * 0.032);
+        ctx.strokeStyle = 'rgba(240, 211, 106, 0.55)';
+        ctx.stroke();
+
+        // Inner rim
+        if (scaleX > 0.28) {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 0.82 * scaleX, r * 0.82, 0, 0, Math.PI * 2);
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = 'rgba(240, 211, 106, 0.28)';
+          ctx.stroke();
+
+          ctx.save();
+          ctx.scale(scaleX, 1);
+          ctx.fillStyle = 'rgba(244, 214, 110, 0.55)';
+          ctx.font = `700 ${Math.max(12, Math.floor(r * 0.36))}px Georgia, serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(showingReverse ? 'ATLAS' : label, 0, 1);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      let lastT = performance.now();
+      function drawFrame(now, staticOnly) {
+        const dt = Math.min(50, now - lastT);
+        lastT = now;
+        ctx.clearRect(0, 0, w, h);
+        for (const c of coins) {
+          if (motionEnabled && !staticOnly) c.phase += c.speed * dt;
+          const scaleFactor = Math.min(w, h) / 900;
+          const rad = Math.max(24, c.r * Math.max(0.65, scaleFactor));
+          drawCoin(w * c.rx, h * c.ry, rad, c.phase, c.tilt, c.label, now);
+        }
+        if (motionEnabled && !staticOnly) {
+          requestAnimationFrame((t) => drawFrame(t, false));
+        }
+      }
+      drawFrame(lastT, !motionEnabled);
+
+      // Sync hub cards with existing tab buttons
+      const hubCards = Array.from(document.querySelectorAll('#hubMenu .hub-card'));
+      const tabBtns = Array.from(document.querySelectorAll('#tabsBar .tab-btn'));
+      function syncHubActive(tabName) {
+        hubCards.forEach((card) => card.classList.toggle('active', card.dataset.tab === tabName));
+      }
+      hubCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const target = card.dataset.tab;
+          const matchBtn = tabBtns.find((b) => b.dataset.tab === target);
+          if (matchBtn) matchBtn.click();
+          syncHubActive(target);
+        });
+      });
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => syncHubActive(btn.dataset.tab));
+      });
+    })();
+
   </script>
 </body>
 </html>
